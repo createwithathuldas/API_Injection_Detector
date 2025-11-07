@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>API Injection Detection Results</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+    <style>
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: #f7f9fc;
+            padding: 40px;
+            color: #222;
+        }
+        .container {
+            max-width: 1000px;
+            margin: auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+        h2 {
+            text-align: center;
+            color: #004aad;
+        }
+        canvas {
+            margin: 20px 0;
+        }
+        a {
+            display: inline-block;
+            text-decoration: none;
+            color: white;
+            background: #004aad;
+            padding: 10px 20px;
+            border-radius: 6px;
+            margin-top: 30px;
+        }
+        a:hover {
+            background: #003680;
+        }
+        pre {
+            background: #f4f4f4;
+            padding: 10px;
+            border-radius: 8px;
+            overflow-x: auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>API Injection Detection Results</h2>
+
+        <h3>Prediction Summary</h3>
+        <canvas id="predictionsChart"></canvas>
+
+        <h3>Feature Importance</h3>
+        <canvas id="importanceChart"></canvas>
+
+        <h4>Raw Values (for debugging)</h4>
+        <pre>{{ results | tojson(indent=2) }}</pre>
+
+        <a href="/">Upload Another Dataset</a>
+    </div>
+
+    <script>
+        // Extract results from Flask context
+        const results = {{ results | tojson }};
+        
+        // Predictions chart
+        const predLabels = Object.keys(results.predictions_summary);
+        const predValues = Object.values(results.predictions_summary);
+
+        new Chart(document.getElementById('predictionsChart'), {
+            type: 'bar',
+            data: {
+                labels: predLabels,
+                datasets: [{
+                    label: 'Predicted Classification Count',
+                    data: predValues,
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                scales: { y: { beginAtZero: true } }
+            }
+        });
+
+        // Feature importance chart
+        const featureLabels = Object.keys(results.feature_importance);
+        const featureValues = Object.values(results.feature_importance);
+
+        new Chart(document.getElementById('importanceChart'), {
+            type: 'bar',
+            data: {
+                labels: featureLabels,
+                datasets: [{
+                    label: 'Feature Importance',
+                    data: featureValues,
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                indexAxis: 'y',
+                scales: { x: { beginAtZero: true } }
+            }
+        });
+    </script>
+</body>
+</html>
